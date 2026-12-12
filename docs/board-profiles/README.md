@@ -45,6 +45,6 @@ sourced stays a stub naming the missing datasheet — it does not
 ship guessed numbers.
 
 Candidate boards waiting on sourced geometry are tracked in the
-eCAD-Hardware-Products Incoming watchlist and the eAI silicon
+ePhysicalAI-PCB-Hardware-Designs Incoming watchlist and the eAI silicon
 roster; a profile is written when the datasheet lands, not
 before.

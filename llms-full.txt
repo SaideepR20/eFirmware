@@ -61,7 +61,7 @@ sourced stays a stub naming the missing datasheet — it does not
 ship guessed numbers.
 
 Candidate boards waiting on sourced geometry are tracked in the
-eCAD-Hardware-Products Incoming watchlist and the eAI silicon
+ePhysicalAI-PCB-Hardware-Designs Incoming watchlist and the eAI silicon
 roster; a profile is written when the datasheet lands, not
 before.
 
@@ -340,7 +340,7 @@ ESP-IDF **v6.1 is released** with the LP-SPI driver fix (the workaround
 for the silicon behavior). The "Affected" range above (v6.0–v6.0.3)
 stands; whether the fix is backported to the 6.0.x line is still TBD —
 until a backported 6.0.x exists, treat all of 6.0.x as affected. v6.1
-also carries the ESP32-S31 preview (see eCAD silicon catalog).
+also carries the ESP32-S31 preview (see ePhysicalAI-PCB-Hardware-Designs silicon catalog).
 
 ## eFirmware implications
 

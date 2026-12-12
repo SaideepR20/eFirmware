@@ -36,7 +36,7 @@
       (UART XMODEM/YMODEM, USB DFU, network). *Acceptance:* an image
       transferred over each transport verifies byte-identical to the source.
 - [ ] **Board bring-up and peripheral drivers.** Scope not yet defined; needs
-      the board list settled against eCAD-Hardware-Products.
+      the board list settled against ePhysicalAI-PCB-Hardware-Designs.
 - [ ] **Coverage instrumentation.** *Acceptance:* a coverage figure is measured
       and published, replacing the current "not measured" note.
 

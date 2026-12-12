@@ -46,7 +46,7 @@ ESP-IDF **v6.1 is released** with the LP-SPI driver fix (the workaround
 for the silicon behavior). The "Affected" range above (v6.0–v6.0.3)
 stands; whether the fix is backported to the 6.0.x line is still TBD —
 until a backported 6.0.x exists, treat all of 6.0.x as affected. v6.1
-also carries the ESP32-S31 preview (see eCAD silicon catalog).
+also carries the ESP32-S31 preview (see ePhysicalAI-PCB-Hardware-Designs silicon catalog).
 
 ## eFirmware implications
 
