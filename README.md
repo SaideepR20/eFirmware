@@ -4,9 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C11](https://img.shields.io/badge/C-11-blue.svg)](https://en.wikipedia.org/wiki/C11_(C_standard_revision))
 
-Firmware image toolkit for the EoS stack: build, sign-slot, inspect and verify
-the firmware containers that [eBoot](https://github.com/embeddedos-org/eBoot)
-loads.
+Firmware image toolkit for the EoS stack: a small C11 library and a host
+utility (`efwtool`) that build, inspect and verify the firmware container that
+[eBoot](https://github.com/embeddedos-org/eBoot) loads. The header has a slot
+for a signature, but eFirmware does not create or check signatures.
 
 > **Status: early.** One vertical slice is implemented and tested — the image
 > container plus its SHA-256 and CRC-32 primitives, and the `efwtool` host
@@ -15,14 +16,24 @@ loads.
 > reflects real workflow status; there is no coverage badge because coverage is
 > not yet measured.
 
+## Where it fits in EoS
+
+eFirmware sits in the boot and firmware layer of EoS, next to eBoot. It owns
+the firmware image format and packaging. eBoot owns boot policy and signature
+checks. The planned device-side update path (staging, trial boot, recovery)
+is meant to combine eFirmware packaging with eBoot activation, and is not
+built yet.
+
 ## What is implemented
 
 | Component | State | Evidence |
 |---|---|---|
 | `efw_sha256` — streaming SHA-256 (FIPS 180-4) | Working | 4 NIST vectors + streaming-equivalence and padding-boundary tests |
-| `efw_crc32` — CRC-32/ISO-HDLC | Working | Published check values + chunk-boundary independence |
+| `efw_crc32` — CRC-32/ISO-HDLC, table-free (a standalone primitive; the image container and `efwtool` use SHA-256) | Working | Published check values + chunk-boundary independence |
 | `efw_image` — 156-byte container, header version 1 with the same field offsets as eBoot's header (eBoot accepts it only when Ed25519-signed; see [Image format](#image-format)) | Working | Round-trip, per-bit tamper detection, malformed-header rejection |
-| `efwtool` — `pack` / `inspect` / `verify` | Working | End-to-end round trip in CI, cross-checked against `sha256sum` |
+| `efwtool` — `pack` / `inspect` / `verify` | Working | ctest checks for argument parsing and the largest payload; end-to-end round trip in CI, cross-checked against `sha256sum` |
+| Device-side verify examples for ESP32-S3 and STM32F4 ([`examples/`](examples)) | Example code | Both built and run on the host by ctest, against ESP-IDF stand-ins or a test-owned buffer; not run on hardware by CI |
+| Board profiles for NuMaker-GestureAI-M55M1 and ESP32-S31 ([`docs/board-profiles/`](docs/board-profiles/README.md)) | Design notes only | Proposed flash and slot layouts (the ESP32-S31 flash map is a stub until Espressif publishes the geometry); no code uses them |
 | Update agent, transports, board bring-up | **Not started** | — |
 
 ## Build
@@ -30,10 +41,15 @@ loads.
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure --no-tests=error
 ```
 
 Requires CMake 3.15+ and a C11 compiler. No external dependencies.
+
+The suite registers 18 ctest tests: four unit-test programs (`efw_sha256`,
+`efw_crc32`, `efw_image`, and `efw_abi`, which pins the header byte layout),
+two host builds of the board examples, and twelve `efwtool` command-line
+checks.
 
 Tests are **on by default** for host builds and switch off only when
 cross-compiling, where there is no machine to run them on. Warnings are errors
@@ -61,8 +77,25 @@ by default (`-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion`).
 ./build/tools/efwtool/efwtool verify firmware.img && echo intact
 ```
 
+`pack` also takes `--flags N` to set `EFW_IMG_FLAG_*` bits; it always adds
+`EFW_IMG_FLAG_HASH_SHA256`. Numbers may be decimal, `0x` hex or leading-`0`
+octal and must fit in 32 bits. `--version` must be exactly `M.m.p`. A malformed
+value is refused with exit code 2 and no image is written. Payloads are
+limited to 64 MiB.
+
 `verify` exits non-zero on a digest mismatch, a length mismatch, or a
 malformed header, so it can gate a release step directly.
+
+## Board examples
+
+| Example | What it shows |
+|---|---|
+| [`examples/stm32f4`](examples/stm32f4/README.md) | `pack-stm32f4.sh` packs with load `0x08010000` / entry `0x08010100`; `verify_stm32f4.c` parses and verifies the image straight from memory-mapped flash |
+| [`examples/esp32s3`](examples/esp32s3/README.md) | `pack-esp32s3.sh` packs with load and entry `0x10000`; `verify_esp32s3.c` maps flash with the ESP-IDF `spi_flash_mmap()` API and verifies the image |
+
+The pack scripts call the `efwtool` in `build/` by default; set `EFWTOOL` to
+use a different binary. The flashing commands in the example READMEs
+(`esptool.py`, `st-flash`, OpenOCD) are reference steps and are not run by CI.
 
 ## Image format
 
@@ -136,11 +169,28 @@ Not yet started, in dependency order:
 ## Layout
 
 ```
-include/efw/    public headers
-src/            library implementation
-tools/efwtool/  host utility
-tests/          ctest suite, dependency-free harness
+include/efw/        public headers (types, SHA-256, CRC-32, image)
+src/                library implementation
+tools/efwtool/      host utility
+tests/              ctest suite, dependency-free harness, ESP-IDF stubs
+examples/           ESP32-S3 and STM32F4 pack scripts and device-side verify code
+boards/             machine-readable board geometry (YAML) matching the profiles
+docs/               board profiles, bring-up notes, wiki pages
 ```
+
+## Documentation
+
+- [CHANGELOG.md](CHANGELOG.md) — what changed, including fixed defects.
+- [SECURITY.md](SECURITY.md) — threat model, what is and is not mitigated,
+  and how to report a vulnerability.
+- [TESTING.md](TESTING.md) — how the test suite is organised.
+- [docs/board-profiles/](docs/board-profiles/README.md) — per-board flash
+  maps and slot layouts (proposed), with the sourcing rule they follow.
+- [docs/esp-idf-v6.1-bringup.md](docs/esp-idf-v6.1-bringup.md) and
+  [docs/esp32-p4-lp-spi-errata.md](docs/esp32-p4-lp-spi-errata.md) —
+  Espressif bring-up notes. eFirmware has no ESP32-P4 code yet.
+- [docs/wiki/](docs/wiki/Home.md) — navigation pages for the GitHub wiki.
+- Public API reference: the Doxygen comments in [`include/efw/`](include/efw).
 
 ## Contributing
 
@@ -150,4 +200,5 @@ Debug and Release, plus an ASan/UBSan run.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Copyright (c) 2024-2026 EmbeddedOS (EoS)
+Research Foundation.
