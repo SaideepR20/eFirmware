@@ -29,6 +29,7 @@ For a release-equivalent build, omit `-DEFW_SANITIZE=ON` and select `Release`. T
 - Treat changes to `src/efw_sha256.c`, `src/efw_image.c`, `include/efw/`, parsing, digest comparisons, field widths, and status-code values as security-review triggers.
 - Report exploitable defects privately as directed by `SECURITY.md`; do not open a public issue.
 - Keep pull requests focused, document validation, and link a real issue from this repository with a closing keyword.
+- Do not add GitHub Actions workflow files. This repository may only have the workflow files listed in governance/workflows.json in embeddedos-org/.github (ci.yml, pr-policy.yml, codeql.yml, scorecard.yml, scheduled.yml, release.yml, docs.yml). Add a job to one of those files; CI's workflow-guard job fails on any other file.
 
 ## Existing collaboration model
 

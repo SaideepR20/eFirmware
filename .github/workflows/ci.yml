@@ -1,18 +1,59 @@
 # SPDX-License-Identifier: MIT
 name: CI
 
+# Every push and pull-request check for this repository lives in this file:
+# build and test on Linux, macOS and Windows, sanitizers, the efwtool round
+# trips, and the workflow allowlist guard.
+# governance/workflows.json in embeddedos-org/.github limits this repository
+# to a fixed set of workflow files; add a job to an existing file instead of
+# adding a file.
+#
+# Pull requests get CI/CD only after review. On a pull request only the
+# workflow guard runs until the pull request has an approving review from a
+# maintainer or a trusted review bot (see reusable-approval-gate.yml in
+# embeddedos-org/.github); the approval itself (pull_request_review) then
+# starts the CI/CD jobs, and later pushes to an approved pull request run them
+# again. Pushes and manual runs are not gated.
 on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A review that is not an approval starts a run whose jobs all skip; give it
+  # its own group so it never cancels a CI run that is in progress.
+  group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'pull_request_review' && github.event.review.state != 'approved' && format('-review-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
 jobs:
+  # CI/CD gate: 'true' for every non-pull-request event, and for a pull
+  # request with an approving review.
+  approval:
+    if: github.event_name != 'pull_request_review' || github.event.review.state == 'approved'
+    # The gate reads the pull request's reviews; a called workflow cannot
+    # have more permissions than its caller grants.
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: embeddedos-org/.github/.github/workflows/reusable-approval-gate.yml@master
+
+  # Fails when .github/workflows/ holds a file that governance/workflows.json
+  # in embeddedos-org/.github does not allow. Runs on every pull request,
+  # approved or not, and on every push; not again for a review.
+  workflow-guard:
+    uses: embeddedos-org/.github/.github/workflows/reusable-workflow-guard.yml@master
+
   build-and-test:
     name: ${{ matrix.os }} / ${{ matrix.build_type }}
+    needs: approval
+    if: needs.approval.outputs.approved == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -38,6 +79,8 @@ jobs:
 
   sanitizers:
     name: ASan + UBSan
+    needs: approval
+    if: needs.approval.outputs.approved == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +94,8 @@ jobs:
 
   round-trip:
     name: efwtool round trip
+    needs: approval
+    if: needs.approval.outputs.approved == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,6 +128,8 @@ jobs:
 
   stm32f4-example:
     name: STM32F4 example pack round-trip
+    needs: approval
+    if: needs.approval.outputs.approved == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

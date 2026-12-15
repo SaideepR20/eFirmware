@@ -6,3 +6,7 @@
 /src/efw_sha256.c   @embeddedos-org/maintainers
 /src/efw_image.c    @embeddedos-org/maintainers
 /include/efw/       @embeddedos-org/maintainers
+
+# Workflow files are limited by governance/workflows.json in
+# embeddedos-org/.github; changes to them need an owner review.
+/.github/workflows/  @srpatcha

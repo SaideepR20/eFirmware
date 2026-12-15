@@ -22,6 +22,8 @@ Read these before changing anything here.
 5. **Warnings are errors.** `-Wconversion` and `-Wsign-conversion` are on
    deliberately; silence them by fixing the conversion, not by casting.
 
+- Do not add GitHub Actions workflow files. This repository may only have the workflow files listed in governance/workflows.json in embeddedos-org/.github (ci.yml, pr-policy.yml, codeql.yml, scorecard.yml, scheduled.yml, release.yml, docs.yml). Add a job to one of those files; CI's workflow-guard job fails on any other file.
+
 ## Mission
 
 Produce correct, maintainable, secure, and verifiable software.
