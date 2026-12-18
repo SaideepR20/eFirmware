@@ -63,15 +63,32 @@ static int read_file(const char *path, unsigned long max_size,
     return 0;
 }
 
+/* Parse one decimal part of M.m.p at *s, no larger than max and followed by
+ * `stop`, and step *s past it. The part must start with a digit: strtoul and
+ * sscanf's %u would otherwise take a sign or leading space and wrap it, so
+ * "-4294967295" would read as 1. Values that overflow are refused too. */
+static int parse_version_part(const char **s, unsigned long max, char stop,
+                              unsigned long *out)
+{
+    char *end = NULL;
+
+    if (**s < '0' || **s > '9') return -1;
+    errno = 0;
+    *out = strtoul(*s, &end, 10);
+    if (errno != 0 || *out > max || *end != stop) return -1;
+    *s = (stop != '\0') ? end + 1 : end;
+    return 0;
+}
+
+/* Parse exactly M.m.p: three decimal parts, nothing before, between or after
+ * them ("1.2.3x", "1.2.3.4", "+1.2.3", "1.-0.3" are all refused). */
 static int parse_version(const char *s, uint32_t *out)
 {
-    unsigned major = 0, minor = 0, patch = 0;
-    int end = 0;
-    /* %n records how far the scan got, so trailing text ("1.2.3x",
-     * "1.2.3.4") is rejected instead of silently dropped. */
-    if (sscanf(s, "%u.%u.%u%n", &major, &minor, &patch, &end) != 3) return -1;
-    if (s[end] != '\0') return -1;
-    if (major > 0xFFu || minor > 0xFFu || patch > 0xFFFFu) return -1;
+    unsigned long major, minor, patch;
+
+    if (parse_version_part(&s, 0xFFul, '.', &major) != 0) return -1;
+    if (parse_version_part(&s, 0xFFul, '.', &minor) != 0) return -1;
+    if (parse_version_part(&s, 0xFFFFul, '\0', &patch) != 0) return -1;
     *out = EFW_VERSION_MAKE(major, minor, patch);
     return 0;
 }

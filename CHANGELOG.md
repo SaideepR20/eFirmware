@@ -51,6 +51,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   more than 32 bits, a sign (`-1`, `+5`), spaces before or after the number,
   a bare `0x` (was 0) and `08`/`09` (were 0). `--version` must be exactly
   `M.m.p` (`1.2.3x` and `1.2.3.4` were read as 1.2.3).
+- `efwtool pack --version` now also refuses a sign or space before any of the
+  three parts, and a part too large for `unsigned long`. It used `sscanf`'s
+  `%u`, which accepts a leading `-` and wraps the value, so `-4294967295.0.0`
+  was packed as version 1.0.0, and `1.+2.3` and `1.-0.3` were accepted. A
+  part out of range for `%u` is undefined behaviour; a Windows build packed
+  `4294967297.0.0` as 1.0.0 as well. Each part must now
+  start with a digit, as `--load`, `--entry` and `--flags` already must.
 - `efwtool inspect` and `efwtool verify` now open an image made from the
   largest payload `efwtool pack` accepts (64 MiB). They applied the 64 MiB
   limit to the whole file, header included, so an image whose payload was

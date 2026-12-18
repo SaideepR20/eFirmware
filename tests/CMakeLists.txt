@@ -51,7 +51,11 @@ if(TARGET efwtool)
             "entry_leading_plus|--entry|+5"
             "flags_trailing_text|--flags|0x4z"
             "version_trailing_text|--version|1.2.3x"
-            "version_four_parts|--version|1.2.3.4")
+            "version_four_parts|--version|1.2.3.4"
+            "version_negative_wraps|--version|-4294967295.0.0"
+            "version_over_32_bits|--version|4294967297.0.0"
+            "version_minor_plus|--version|1.+2.3"
+            "version_minor_minus_zero|--version|1.-0.3")
         string(REPLACE "|" ";" _parts "${_case}")
         list(GET _parts 0 _name)
         list(GET _parts 1 _opt)
