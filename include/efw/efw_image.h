@@ -113,8 +113,9 @@ typedef struct {
  * @param payload Image body; may be NULL only when @p payload_len is 0.
  * @param payload_len Length of @p payload in bytes.
  * @param out     Receives the completed header.
- * @return EFW_OK, or EFW_ERR_INVALID when @p params or @p out is NULL, or when
- *         @p payload is NULL with a non-zero length.
+ * @return EFW_OK, or EFW_ERR_INVALID when @p params or @p out is NULL, when
+ *         @p payload is NULL with a non-zero length, or when @p payload_len
+ *         exceeds 0xFFFFFFFF and so cannot be recorded in image_size.
  *
  * Sets EFW_IMG_FLAG_HASH_SHA256 and leaves the signature fields zeroed; use
  * efw_image_attach_signature() to fill them.

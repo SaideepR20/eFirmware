@@ -5,6 +5,8 @@
 #include "efw/efw_image.h"
 #include "efw_test.h"
 
+#include <stdint.h>
+
 static const uint8_t PAYLOAD[] = {
     0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0x11, 0x22, 0x33,
     0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB
@@ -53,6 +55,12 @@ int main(void)
     EFW_CHECK_EQ_INT(efw_image_build(&p, PAYLOAD, sizeof(PAYLOAD), NULL),
                      EFW_ERR_INVALID);
     EFW_CHECK_EQ_INT(efw_image_build(&p, NULL, 8, &h), EFW_ERR_INVALID);
+#if SIZE_MAX > 0xFFFFFFFFu
+    /* image_size is 32 bits: a longer payload must be refused before it is
+     * read (only PAYLOAD's 16 bytes exist here), not hashed and truncated. */
+    EFW_CHECK_EQ_INT(efw_image_build(&p, PAYLOAD, (size_t)0x100000000ull, &h),
+                     EFW_ERR_INVALID);
+#endif
 
     /* a zero-length payload is legal and hashes the empty string */
     {
@@ -66,6 +74,8 @@ int main(void)
 
     /* ---- serialise / parse round-trip ----------------------------------- */
     EFW_CHECK_EQ_INT(efw_image_build(&p, PAYLOAD, sizeof(PAYLOAD), &h), EFW_OK);
+    EFW_CHECK_EQ_INT(efw_image_serialize(NULL, wire), EFW_ERR_INVALID);
+    EFW_CHECK_EQ_INT(efw_image_serialize(&h, NULL), EFW_ERR_INVALID);
     EFW_CHECK_EQ_INT(efw_image_serialize(&h, wire), EFW_OK);
     EFW_CHECK_EQ_INT(efw_image_parse(wire, sizeof(wire), &r), EFW_OK);
     EFW_CHECK(r.magic == h.magic);
