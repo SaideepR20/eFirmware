@@ -98,6 +98,15 @@ int main(void)
     /* a truncated or padded payload is a length mismatch, not a hash failure */
     EFW_CHECK_EQ_INT(efw_image_verify(&h, PAYLOAD, sizeof(PAYLOAD) - 1),
                      EFW_ERR_NO_IMAGE);
+    {
+        /* padded: the payload followed by one extra byte. Hashing only the
+         * first image_size bytes would accept trailing data. */
+        uint8_t padded[sizeof(PAYLOAD) + 1];
+        memcpy(padded, PAYLOAD, sizeof(PAYLOAD));
+        padded[sizeof(PAYLOAD)] = 0x00;
+        EFW_CHECK_EQ_INT(efw_image_verify(&h, padded, sizeof(padded)),
+                         EFW_ERR_NO_IMAGE);
+    }
 
     /* every single-bit flip in the payload must be detected */
     {
@@ -168,9 +177,13 @@ int main(void)
         EFW_CHECK_MEM_EQ(h.signature, sig, sizeof(sig));
 
         /* over-long signature must be refused, leaving the header untouched */
-        EFW_CHECK_EQ_INT(
-            efw_image_attach_signature(&h, EFW_SIG_ED25519, over, sizeof(over)),
-            EFW_ERR_FULL);
+        {
+            efw_image_header_t before = h;
+            EFW_CHECK_EQ_INT(
+                efw_image_attach_signature(&h, EFW_SIG_ECDSA, over, sizeof(over)),
+                EFW_ERR_FULL);
+            EFW_CHECK_MEM_EQ(&h, &before, sizeof(h));
+        }
         EFW_CHECK_EQ_INT(
             efw_image_attach_signature(NULL, EFW_SIG_ED25519, sig, 4),
             EFW_ERR_INVALID);
