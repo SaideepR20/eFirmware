@@ -51,6 +51,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   more than 32 bits, a sign (`-1`, `+5`), spaces before or after the number,
   a bare `0x` (was 0) and `08`/`09` (were 0). `--version` must be exactly
   `M.m.p` (`1.2.3x` and `1.2.3.4` were read as 1.2.3).
+- `efwtool inspect` and `efwtool verify` now refuse more than one image with
+  exit code 2. They read only the first argument and ignored the rest, so
+  `efwtool verify good.img bad.img` printed OK for `good.img`, never opened
+  `bad.img`, and exited 0.
 - `efwtool inspect` and `efwtool verify` now open an image made from the
   largest payload `efwtool pack` accepts (64 MiB). They applied the 64 MiB
   limit to the whole file, header included, so an image whose payload was

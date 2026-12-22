@@ -63,6 +63,16 @@ if(TARGET efwtool)
                          -DEXPECT=reject -DOPT=${_opt} "-DVAL=${_val}" -P ${_efw_cli})
     endforeach()
 
+    # inspect and verify take one image; a second one must be refused, not
+    # silently skipped while the command reports on the first.
+    foreach(_sub inspect verify)
+        add_test(NAME efwtool_${_sub}_rejects_extra_image
+                 COMMAND ${CMAKE_COMMAND}
+                         -DEFWTOOL=$<TARGET_FILE:efwtool> -DPAYLOAD=${_efw_payload}
+                         -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR} -DSUBCMD=${_sub}
+                         -P ${CMAKE_CURRENT_SOURCE_DIR}/efwtool_one_image.cmake)
+    endforeach()
+
     # An image built from the largest payload pack accepts must also be
     # accepted by inspect and verify.
     add_test(NAME efwtool_max_size_payload_round_trip

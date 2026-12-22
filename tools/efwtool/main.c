@@ -212,6 +212,10 @@ static int cmd_inspect(int argc, char **argv)
         fprintf(stderr, "efwtool inspect: need <image>\n");
         return 2;
     }
+    if (argc > 1) {
+        fprintf(stderr, "efwtool inspect: takes one <image>, got %d\n", argc);
+        return 2;
+    }
     if (load_image(argv[0], &raw, &raw_len, &h) != 0) return 1;
 
     printf("magic         0x%08X\n", h.magic);
@@ -246,6 +250,12 @@ static int cmd_verify(int argc, char **argv)
 
     if (argc < 1) {
         fprintf(stderr, "efwtool verify: need <image>\n");
+        return 2;
+    }
+    /* Checking only argv[0] and exiting 0 would report success for images
+     * that were never read. */
+    if (argc > 1) {
+        fprintf(stderr, "efwtool verify: takes one <image>, got %d\n", argc);
         return 2;
     }
     if (load_image(argv[0], &raw, &raw_len, &h) != 0) return 1;
