@@ -51,8 +51,12 @@ endif()
 
 if(EFW_HARDENING AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(-fstack-protector-strong)
-    # _FORTIFY_SOURCE needs optimisation to do anything and warns without it.
-    add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:_FORTIFY_SOURCE=2>)
+    # _FORTIFY_SOURCE needs optimisation to do anything and glibc warns without
+    # it, which EFW_WERROR makes fatal. So name the configurations that
+    # optimise: "not Debug" also matched a build with no CMAKE_BUILD_TYPE,
+    # which has no -O at all.
+    add_compile_definitions(
+        $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:_FORTIFY_SOURCE=2>)
 endif()
 
 if(EFW_SANITIZE AND NOT CMAKE_CROSSCOMPILING

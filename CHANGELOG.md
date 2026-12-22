@@ -24,6 +24,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A build configured without `CMAKE_BUILD_TYPE` (the plain
+  `cmake -S <src> -B <build>` the example READMEs use) no longer fails on
+  glibc hosts. `EFW_HARDENING` defined `_FORTIFY_SOURCE=2` for every
+  configuration but Debug, including the empty one, which has no `-O`;
+  glibc's `<features.h>` then warns that it needs optimisation, and
+  `EFW_WERROR` made that fatal for every source file. It is now defined for
+  Release, RelWithDebInfo and MinSizeRel only. A new `efw_build_flags` test
+  fails wherever it reaches an unoptimised build.
 - Both `ctest` invocations in CI now pass `--no-tests=error`. `ctest` exits 0
   when it finds no tests at all, so the six `build-and-test` matrix legs and
   the ASan/UBSan job reported the same green for "the suite passed" and for

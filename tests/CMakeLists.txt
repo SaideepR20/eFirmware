@@ -9,6 +9,10 @@ foreach(_t sha256 crc32 image abi)
     add_test(NAME efw_${_t} COMMAND efw_test_${_t})
 endforeach()
 
+# The hardening definitions must only reach builds they work in.
+add_executable(efw_test_build_flags test_build_flags.c)
+add_test(NAME efw_build_flags COMMAND efw_test_build_flags)
+
 # examples/esp32s3/verify_esp32s3.c built on the host against stand-ins for
 # the ESP-IDF calls it makes, so the example keeps compiling against the real
 # prototypes and keeps releasing its flash mapping with the right handle.
