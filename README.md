@@ -46,19 +46,22 @@ ctest --test-dir build --output-on-failure --no-tests=error
 
 Requires CMake 3.15+ and a C11 compiler. No external dependencies.
 
-The suite registers 18 ctest tests: four unit-test programs (`efw_sha256`,
+The suite registers 19 ctest tests: four unit-test programs (`efw_sha256`,
 `efw_crc32`, `efw_image`, and `efw_abi`, which pins the header byte layout),
-two host builds of the board examples, and twelve `efwtool` command-line
-checks.
+a check of the cross-build option defaults (`efw_cross_build_defaults`, not
+registered under Visual Studio or Xcode), two host builds of the board
+examples, and twelve `efwtool` command-line checks.
 
 Tests are **on by default** for host builds and switch off only when
-cross-compiling, where there is no machine to run them on. Warnings are errors
+cross-compiling, where there is no machine to run them on. `efwtool` is a host
+utility, so it also defaults off when cross-compiling; a cross build yields
+the `efw` library alone. Warnings are errors
 by default (`-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion`).
 
 | Option | Default | Effect |
 |---|---|---|
 | `EFW_BUILD_TESTS` | `ON` (host) | Build and register the ctest suite |
-| `EFW_BUILD_TOOLS` | `ON` | Build the `efwtool` utility |
+| `EFW_BUILD_TOOLS` | `ON` (host) | Build the `efwtool` host utility |
 | `EFW_HARDENING` | `ON` | `-fstack-protector-strong`, `_FORTIFY_SOURCE=2` |
 | `EFW_WERROR` | `ON` | Treat warnings as errors |
 | `EFW_SANITIZE` | `OFF` | ASan + UBSan on host builds |

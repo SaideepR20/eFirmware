@@ -24,6 +24,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A cross build with default options (for example `arm-none-eabi-gcc`,
+  `CMAKE_SYSTEM_NAME=Generic`) now builds. `EFW_BUILD_TOOLS` defaulted to ON
+  even when cross-compiling, so the host utility `efwtool` was built with the
+  target toolchain: with GCC 14 for Cortex-M4 it failed `-Werror=format` and,
+  without `-Werror`, failed to link for want of `_exit`, `_close`, `_lseek`
+  and other syscalls. It now defaults to OFF when cross-compiling, like
+  `EFW_BUILD_TESTS`; `-DEFW_BUILD_TOOLS=ON` still builds it.
 - Both `ctest` invocations in CI now pass `--no-tests=error`. `ctest` exits 0
   when it finds no tests at all, so the six `build-and-test` matrix legs and
   the ASan/UBSan job reported the same green for "the suite passed" and for

@@ -21,13 +21,19 @@ endif()
 # Tests default ON for host builds. A default of OFF is how a suite stops
 # being run at all, so the only thing that disables them here is the absence
 # of a machine to run them on.
+#
+# efwtool is a host utility, and a cross toolchain builds for the target: on
+# bare metal it does not even link (no _exit, _close, _lseek, ...). So it too
+# defaults OFF when cross-compiling; build it with a host configure.
 if(CMAKE_CROSSCOMPILING)
     set(_efw_tests_default OFF)
+    set(_efw_tools_default OFF)
 else()
     set(_efw_tests_default ON)
+    set(_efw_tools_default ON)
 endif()
 option(EFW_BUILD_TESTS "Build and register unit tests" ${_efw_tests_default})
-option(EFW_BUILD_TOOLS "Build the efwtool host utility"  ON)
+option(EFW_BUILD_TOOLS "Build the efwtool host utility"  ${_efw_tools_default})
 option(EFW_HARDENING   "Enable compiler hardening flags" ON)
 option(EFW_WERROR      "Treat warnings as errors"        ON)
 option(EFW_SANITIZE    "Enable ASAN/UBSAN for host builds" OFF)
