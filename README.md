@@ -44,7 +44,13 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure --no-tests=error
 ```
 
-Requires CMake 3.15+ and a C11 compiler. No external dependencies.
+Requires CMake 3.15+ and a C11 compiler to build. No external dependencies.
+The `ctest --test-dir` commands in this repository's documentation need CMake
+3.20+. An older `ctest` ignores `--test-dir`, looks for tests in the current
+directory, finds none and exits 0 as if the suite passed; `--no-tests=error`
+turns that into a failure from 3.17 on, and 3.15 and 3.16 ignore it too. With
+CMake 3.15 to 3.19, run `ctest --output-on-failure` from inside the build
+directory instead.
 
 The suite registers 18 ctest tests: four unit-test programs (`efw_sha256`,
 `efw_crc32`, `efw_image`, and `efw_abi`, which pins the header byte layout),
