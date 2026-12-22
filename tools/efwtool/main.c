@@ -38,9 +38,15 @@ static int read_file(const char *path, unsigned long max_size,
         fprintf(stderr, "efwtool: cannot open %s: %s\n", path, strerror(errno));
         return -1;
     }
-    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return -1; }
-    size = ftell(f);
-    if (size < 0) { fclose(f); return -1; }
+    /* ftell() returns a long, which is 32 bits on Windows: a file of 2 GiB or
+     * more fails here rather than at the size limit below, so say so. */
+    if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) < 0) {
+        fprintf(stderr,
+                "efwtool: cannot get the size of %s (over the %lu byte limit?): %s\n",
+                path, max_size, strerror(errno));
+        fclose(f);
+        return -1;
+    }
     if ((unsigned long)size > max_size) {
         fprintf(stderr, "efwtool: %s is larger than the %lu byte limit\n",
                 path, max_size);
@@ -50,7 +56,11 @@ static int read_file(const char *path, unsigned long max_size,
     rewind(f);
 
     *buf = (uint8_t *)malloc((size_t)size ? (size_t)size : 1u);
-    if (!*buf) { fclose(f); return -1; }
+    if (!*buf) {
+        fprintf(stderr, "efwtool: out of memory reading %s\n", path);
+        fclose(f);
+        return -1;
+    }
     if (size > 0 && fread(*buf, 1u, (size_t)size, f) != (size_t)size) {
         fprintf(stderr, "efwtool: short read on %s\n", path);
         free(*buf);

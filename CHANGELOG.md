@@ -51,6 +51,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   more than 32 bits, a sign (`-1`, `+5`), spaces before or after the number,
   a bare `0x` (was 0) and `08`/`09` (were 0). `--version` must be exactly
   `M.m.p` (`1.2.3x` and `1.2.3.4` were read as 1.2.3).
+- `efwtool` now says why it refuses a file whose size it cannot read. On
+  Windows `long` is 32 bits, so for a file of 2 GiB or more `ftell()` fails
+  before the 64 MiB limit is checked, and `pack`, `inspect` and `verify`
+  exited 1 without printing anything. A failed allocation was silent too.
 - `efwtool inspect` and `efwtool verify` now open an image made from the
   largest payload `efwtool pack` accepts (64 MiB). They applied the 64 MiB
   limit to the whole file, header included, so an image whose payload was

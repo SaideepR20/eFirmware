@@ -46,10 +46,10 @@ ctest --test-dir build --output-on-failure --no-tests=error
 
 Requires CMake 3.15+ and a C11 compiler. No external dependencies.
 
-The suite registers 18 ctest tests: four unit-test programs (`efw_sha256`,
+The suite registers 19 ctest tests: four unit-test programs (`efw_sha256`,
 `efw_crc32`, `efw_image`, and `efw_abi`, which pins the header byte layout),
-two host builds of the board examples, and twelve `efwtool` command-line
-checks.
+two host builds of the board examples, and thirteen `efwtool` command-line
+checks (twelve where no sparse-file tool is found).
 
 Tests are **on by default** for host builds and switch off only when
 cross-compiling, where there is no machine to run them on. Warnings are errors

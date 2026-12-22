@@ -63,6 +63,24 @@ if(TARGET efwtool)
                          -DEXPECT=reject -DOPT=${_opt} "-DVAL=${_val}" -P ${_efw_cli})
     endforeach()
 
+    # A file too big for a 32-bit `long` must be refused with a message, not
+    # silently. Needs a way to make a sparse file; skipped where there is none.
+    if(WIN32)
+        find_program(EFW_FSUTIL fsutil)
+        set(_efw_sparse_tool -DFSUTIL=${EFW_FSUTIL})
+    else()
+        find_program(EFW_DD dd)
+        set(_efw_sparse_tool -DDD=${EFW_DD})
+    endif()
+    if(EFW_FSUTIL OR EFW_DD)
+        add_test(NAME efwtool_reports_huge_file
+                 COMMAND ${CMAKE_COMMAND}
+                         -DEFWTOOL=$<TARGET_FILE:efwtool>
+                         -DWORKDIR=${CMAKE_CURRENT_BINARY_DIR}
+                         ${_efw_sparse_tool}
+                         -P ${CMAKE_CURRENT_SOURCE_DIR}/efwtool_huge_file.cmake)
+    endif()
+
     # An image built from the largest payload pack accepts must also be
     # accepted by inspect and verify.
     add_test(NAME efwtool_max_size_payload_round_trip
